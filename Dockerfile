@@ -120,7 +120,7 @@ FROM node:${NODE_VERSION}-alpine${ALPINE_VERSION} AS node
 FROM alpine:${ALPINE_VERSION} AS runtime
 # Documentation only (EXPOSE). The port the frontend listens on is `port` in extension.json, or the
 # FRONTEND_PORT environment variable at run time.
-ARG FRONTEND_PORT=3001
+ARG FRONTEND_PORT=3002
 
 # libstdc++ for Node, bash for the entrypoint, tini to reap processes and pass signals on,
 # ca-certificates for outgoing TLS.
@@ -152,7 +152,7 @@ USER node
 VOLUME ["/data"]
 
 # Backend HTTP (PORT), backend gRPC (GRPC_PORT), frontend (FRONTEND_PORT).
-EXPOSE 4001 5001 ${FRONTEND_PORT}
+EXPOSE 4002 5002 ${FRONTEND_PORT}
 
 # The start period covers migrations on boot.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
