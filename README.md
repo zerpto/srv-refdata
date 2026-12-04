@@ -74,3 +74,16 @@ that can read `srv-core`, `contract-proto`, `web-ui` and `web-sdk`), read access
 `baseimg-runtime` (published by `infra.container`), and optionally the repository variable `BASE_IMAGE_TAG` to pin the
 base images (default `0.1.0`). A push to `main` that changes a lockfile or the Dockerfile runs the same build without
 publishing, to warm the caches releases start from.
+
+### Setting the version
+
+The repository has one version, in `federation/package.json`, `service/Cargo.toml`, `service/migration/Cargo.toml` and
+`service/Cargo.lock`. The manifest's `version: "${version}"` is a placeholder that the frontend fills from
+`package.json` when it serves the manifest. `python3 scripts/version.py set 0.2.0` writes all of them and
+`python3 scripts/version.py check` fails if they differ.
+
+On GitHub, run the workflow [Set Version](.github/workflows/version.yaml) with the new version: it opens a pull
+request on `main` from `release/v<version>`. Merging it makes [Tag Version](.github/workflows/tag.yaml) push the tag
+`v<version>`. The tag builds no image; publish the release for that (above, `release-build.yaml`). The repository
+setting "Allow GitHub Actions to create and approve pull requests" must be on, and CI does not start on that pull
+request by itself (close and reopen it).
