@@ -12,8 +12,25 @@ One git repository covers both. The CI workflows in `.github/` run inside `servi
 One image holds the backend and the frontend. Build it from the root of this repository:
 
 ```sh
-docker build -t zerpto/reference-data .
+docker build --secret id=GIT_AUTH_TOKEN -t zerpto/reference-data:dev .                                   # fast
+docker build --secret id=GIT_AUTH_TOKEN --build-arg PRODUCTION=true -t zerpto/reference-data:<version> .  # release
 ```
+
+It starts from two shared base images (see `infra.container` in the monorepo):
+`ghcr.io/zerpto/baseimg-builder:0.1.0` for the build stages and `ghcr.io/zerpto/baseimg-runtime:0.1.0` for the final
+image. If the packages are private, run `docker login ghcr.io` first. Downloads and compiled Rust dependencies are kept in
+BuildKit caches shared with the other services on the same builder.
+
+| Build argument | Default | |
+| --- | --- | --- |
+| `PRODUCTION` | `false` | `true`: fully optimised binary (fat LTO, size), slower to compile. Leave it off for development and testing |
+| `BUILDER_IMAGE`, `RUNTIME_IMAGE` | the `ghcr.io/zerpto/baseimg-*` images above | The base images, for example local `:dev` builds of `infra.container` |
+| `BUILD_SHA` | | Commit id, compiled into the app's version and the Sentry release |
+| `HTTP_PORT`, `GRPC_PORT`, `FRONTEND_PORT` | `4002`, `5002`, `3002` | The image's default ports |
+
+The ports can also be changed without a rebuild, when the container starts: set `PORT`, `GRPC_PORT` or `FRONTEND_PORT`.
+The [Dockerfile](Dockerfile) and [docker/](docker) are the same in every service except the values under "The service"
+at the top of the Dockerfile (`SERVICE` and the three ports).
 
 `srv-core`, `contract-proto` and `web-ui` are downloaded from GitHub at the commits pinned at the top of the
 [Dockerfile](Dockerfile). Override one with `--build-arg`, for example
@@ -49,3 +66,24 @@ plus `/manifest.yaml`.
 
 Migrations, including the region seed, run on boot (`DB_AUTO_MIGRATE`, default `true`). Any command other than `serve`
 runs as given, for example `refdata db migrate` or `refdata scheduler`.
+
+Publishing a GitHub release with a version tag (`v1.2.3`) builds the optimised image (`PRODUCTION=true`) for `linux/amd64`
+and pushes it as `ghcr.io/<owner>/refdata`, tagged `1.2.3`, `1.2` and `latest`
+([release-build.yaml](.github/workflows/release-build.yaml)). It needs the repository secret `REPO_READ_TOKEN` (a token
+that can read `srv-core`, `contract-proto`, `web-ui` and `web-sdk`), read access to the packages `baseimg-builder` and
+`baseimg-runtime` (published by `infra.container`), and optionally the repository variable `BASE_IMAGE_TAG` to pin the
+base images (default `0.1.0`). A push to `main` that changes a lockfile or the Dockerfile runs the same build without
+publishing, to warm the caches releases start from.
+
+### Setting the version
+
+The repository has one version, in `federation/package.json`, `service/Cargo.toml`, `service/migration/Cargo.toml` and
+`service/Cargo.lock`. The manifest's `version: "${version}"` is a placeholder that the frontend fills from
+`package.json` when it serves the manifest. `python3 scripts/version.py set 0.2.0` writes all of them and
+`python3 scripts/version.py check` fails if they differ.
+
+On GitHub, run the workflow [Set Version](.github/workflows/version.yaml) with the new version: it opens a pull
+request on `main` from `release/v<version>`. Merging it makes [Tag Version](.github/workflows/tag.yaml) push the tag
+`v<version>`. The tag builds no image; publish the release for that (above, `release-build.yaml`). The repository
+setting "Allow GitHub Actions to create and approve pull requests" must be on, and CI does not start on that pull
+request by itself (close and reopen it).
