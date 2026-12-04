@@ -2675,7 +2675,7 @@ dependencies = [
 
 [[package]]
 name = "migration"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "flate2",
  "loco-rs",
@@ -6438,7 +6438,7 @@ dependencies = [
 
 [[package]]
 name = "zerpto-refdata"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "async-trait",
  "axum",
