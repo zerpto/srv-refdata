@@ -6,8 +6,8 @@
     python3 scripts/version.py check            fail unless every file has the same one
     python3 scripts/version.py check 0.2.0      fail unless every file has this one
 
-federation/package.json is the source; the other files follow it. The manifest's version is a
-placeholder (`${version}`) that the frontend fills from package.json when it serves the manifest.
+federation/package.json is the source; the other files follow it, manifest.yaml (served by the backend at
+/manifest.yaml) included.
 """
 
 import re
@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 # Each place the version is written: a file and a pattern whose second group is the version.
 PLACES = [
     ("federation/package.json", r'^(  "version": ")([^"]+)'),
+    ("manifest.yaml", r'^(version: ")([^"]+)'),
     ("service/Cargo.toml", r'^(\[package\]\nname = "zerpto-refdata"\nversion = ")([^"]+)'),
     ("service/migration/Cargo.toml", r'^(\[package\]\nname = "migration"\nversion = ")([^"]+)'),
     # The lockfile records the version of the repository's own crates; `--locked` builds need it.

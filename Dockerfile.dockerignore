@@ -5,6 +5,9 @@
 # contract.proto and web.ui are downloaded by the Dockerfile, so they are not listed.
 **
 
+# The extension manifest, compiled into the backend
+!manifest.yaml
+
 # Backend (there is no build.rs: the gRPC contract this service serves is in contract.proto; the line
 # is for protos of its own). migration/ includes data/, which a migration compiles into the binary.
 !service/Cargo.toml
@@ -20,7 +23,6 @@
 !federation/pnpm-lock.yaml
 !federation/pnpm-workspace.yaml
 !federation/extension.json
-!federation/manifest.yaml
 !federation/next.config.ts
 !federation/proxy.ts
 !federation/rsbuild.config.ts

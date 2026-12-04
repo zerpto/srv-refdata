@@ -74,4 +74,4 @@ jobs:
             --base "$BASE" \
             --head "$branch" \
             --title "chore: bump version to ${VERSION}" \
-            --body "Sets the version to \`${VERSION}\` with \`scripts/version.py\`. Merging this pull request pushes the tag \`v${VERSION}\`."
+            --body "Sets the version to \`${VERSION}\` with \`scripts/version.py\`. Merging this pull request pushes the tag \`v${VERSION}\`, creates its release and builds the image."
