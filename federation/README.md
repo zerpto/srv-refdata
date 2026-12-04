@@ -14,7 +14,7 @@ One **Next.js 16** app serves everything on **one port, 3002**:
 | URL                                         | What                                                |
 | ------------------------------------------- | --------------------------------------------------- |
 | <http://localhost:3002/>                    | Index page listing these URLs                       |
-| <http://localhost:3002/manifest.yaml>       | The extension's manifest                            |
+| <http://localhost:4002/manifest.yaml>       | The extension's manifest                            |
 | <http://localhost:3002/mf/mf-manifest.json> | Module Federation manifest, the manifest's `remote` |
 | `http://localhost:3002/mf/static/...`       | Remote entry, chunks and stylesheets                |
 
@@ -70,16 +70,16 @@ read when the server starts (no rebuild needed):
 
 | Variable        | Default                   | What                                                           |
 | --------------- | ------------------------- | -------------------------------------------------------------- |
-| `EXTENSION_URL` | `http://localhost:<port>` | Public address of this app; builds the URLs in `manifest.yaml` |
+| `EXTENSION_URL` | `http://localhost:<port>` | Public address of this app. The backend reads it too, for the manifest's `remote` |
 | `WEB_APP_URL`   | `http://localhost:3000`   | The one origin allowed (CORS) to load the remote               |
 
 ## How the web app finds it
 
 `reference-data` is a **core extension** (`CORE_KEYS` in
 `srv.iam/service/src/extensions/manifest_check.rs`), installed with the platform. It cannot be
-registered through `POST /v1/iam/extensions`. IAM fetches the `manifest.yaml` served here from its
-`REFERENCE_DATA_MANIFEST_URL` (default `http://localhost:3002/manifest.yaml` in development) when it
-starts, retrying until this app answers. Restart IAM after a change to the manifest.
+registered through `POST /v1/iam/extensions`. IAM fetches the `manifest.yaml` served by the backend from its
+`REFERENCE_DATA_MANIFEST_URL` (default `http://localhost:4002/manifest.yaml` in development) when it
+starts, retrying until the backend answers. Restart IAM after a change to the manifest.
 
 ### Follow-up (not built)
 
@@ -93,10 +93,8 @@ permission key, so also `backend.permissions`), or `web.app` gets a dedicated ga
 
 ```
 extension.json              key, route, port
-manifest.yaml               manifest template (${key}, ${remote} ...)
-app/manifest.yaml/          fills and serves it
 app/page.tsx                index page
-proxy.ts                    CORS for /manifest.yaml and /mf/*
+proxy.ts                    CORS for /mf/*
 lib/config.ts               public URL and web app origin
 rsbuild.config.ts           builds remote/ into public/mf/, or the standalone mock host
 scripts/run.mjs             runs the processes of pnpm dev and pnpm start

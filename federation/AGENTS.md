@@ -6,7 +6,7 @@ IAM) and [`web.ui/README.md`](../../web.ui/README.md) (the host and extension co
 
 ## Rules
 
-- Stack: Next.js 16 (App Router) serves the manifest and the remote's files on one port; Rsbuild
+- Stack: Next.js 16 (App Router) serves the remote's files on one port; Rsbuild
   with Module Federation 2.0 builds the UI in `remote/` into `public/mf/`. React, TypeScript,
   Tailwind CSS, Headless UI, Heroicons and `@zerpto/ui`.
 - This Next.js version differs from what you may remember: read the matching guide in
@@ -21,8 +21,7 @@ IAM) and [`web.ui/README.md`](../../web.ui/README.md) (the host and extension co
 - Contract: `web.ui/src/extension.ts` and `federation.js` are the source of truth. Never redefine
   their types or the shared list here, and never fix `web.ui` from this project; report it.
 - `key`, `route` and `port` live in `extension.json` only. Do not hard-code them elsewhere.
-- `reference-data` is a core extension key: it is never registered in IAM. `manifest.yaml` here is
-  its only copy, which IAM fetches at startup. Do not change IAM from this repository; report it.
+- `reference-data` is a core extension key: it is never registered in IAM. `../manifest.yaml` (served by the backend) is its only copy, which IAM fetches at startup. Do not change IAM from this repository; report it.
 - The manifest declares no permissions, events or menu entry. Adding any is a decision to ask
   about. Permission keys are `reference-data.{resource}.{action}`, menu keys
   `reference-data.{name}`. The manifest must pass
