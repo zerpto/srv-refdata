@@ -60,7 +60,8 @@ Who calls or listens to this service, and what they need from it.
 | Service | Communication | What it needs | Status now |
 | --- | --- | --- | --- |
 | IAM | gRPC (`zerpto.referencedata.v1` `Regions.ResolveAddress`) | Check a tenant's address `region_id` and fill province, district and so on | Wired: served by `src/grpc/regions.rs`, and IAM calls it |
-| Warehouses and partners (later) | gRPC (`Regions.ResolveAddress`) | The same address check | Not built |
+| Inventory (warehouses) | gRPC (`Regions.ResolveAddress`) | The same address check | Wired in inventory; not run end to end |
+| Partners (later) | gRPC (`Regions.ResolveAddress`) | The same address check | Not built |
 
 ### Services this service depends on
 
