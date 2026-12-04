@@ -1,25 +1,21 @@
 name: Build Docker Image
 
-# Builds the image from the repository's Dockerfile at a release tag, optimised (PRODUCTION=true), and
-# publishes it as ghcr.io/<owner>/<IMAGE_NAME> for linux/amd64. The tag must be a version (v1.2.3): the
-# image is tagged 1.2.3, 1.2 and latest. A pre-release (a tag such as v1.2.3-rc.1, or a release marked
-# as one) gets only its own version.
-#
-# It starts in two ways:
-#   - Publishing a release on GitHub (release: published). tag.yaml only saves the release as a draft,
-#     so the image is built when someone publishes that draft.
-#   - Actions > Build Docker Image > Run workflow, choosing a tag, to build or rebuild that version.
-# Run on a branch, it stops at the first step.
+# Publishing a GitHub release builds the image from the repository's Dockerfile at the release's tag,
+# optimised (PRODUCTION=true), and publishes it as ghcr.io/<owner>/<IMAGE_NAME> for linux/amd64. The
+# tag must be a version (v1.2.3): the image is tagged 1.2.3, 1.2 and latest. A pre-release (the
+# release marked as one, or a tag such as v1.2.3-rc.1) gets only its own version.
 #
 # The build starts from the base images of infra.container, ghcr.io/<owner>/baseimg-builder and
 # ghcr.io/<owner>/baseimg-runtime, at the tag in the repository variable BASE_IMAGE_TAG (default
-# 0.1.1, the version the Dockerfile uses; keep the two the same). Their packages must grant this repository read access.
+# 0.1.0, the version the Dockerfile uses; keep the two the same). Their packages must grant this repository read access.
 #
-# Cache. The image layers are cached in the registry, as the separate package
-# ghcr.io/<owner>/<IMAGE_NAME>-buildcache:cache, so the image's own package page shows only versions and
-# its pull command is never the cache. Any tag can read it, so no run has to warm it first. The Dockerfile's cache mounts (crate downloads,
-# sccache, Corepack, the pnpm store) last for one build only: a change to a lockfile downloads and
-# compiles its dependencies again.
+# Caches. A release runs on its tag, and GitHub lets it restore only caches saved on that tag or on
+# the default branch. So a push to main that changes the dependencies or the Dockerfile runs the same
+# build without publishing, and saves the caches every release then starts from:
+#   - the BuildKit cache mounts (crate downloads, git dependencies, sccache's compiled crates, Corepack,
+#     the pnpm store), carried in and out of the builder by buildkit-cache-dance; Cargo's target
+#     directory is left out, as it is large and sccache refills it;
+#   - the image layers (type=gha).
 #
 # Repository secret needed: REPO_READ_TOKEN, a token that can read the repositories the build
 # downloads (srv-core, contract-proto, web-ui, web-sdk). The workflow's own token cannot.
