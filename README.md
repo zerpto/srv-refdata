@@ -67,12 +67,12 @@ plus `/manifest.yaml`. The backend serves the root `manifest.yaml`, filling its 
 Migrations, including the region seed, run on boot (`DB_AUTO_MIGRATE`, default `true`). Any command other than `serve`
 runs as given, for example `refdata db migrate` or `refdata scheduler`.
 
-Merging the Set Version pull request (below) and publishing the draft release it leaves, or publishing a GitHub release by hand with a version tag (`v1.2.3`), builds the optimised image (`PRODUCTION=true`) for `linux/amd64`
+Merging the Set Version pull request (below) and publishing the draft release it leaves, or publishing a GitHub release by hand with a version tag (`v1.2.3`), builds the optimised image (`PRODUCTION=true`) for `linux/amd64` and `linux/arm64`
 and pushes it as `ghcr.io/<owner>/refdata`, tagged `1.2.3`, `1.2` and `latest`
 ([release-build.yaml](.github/workflows/release-build.yaml)). It needs the repository secret `REPO_READ_TOKEN` (a token
 that can read `srv-core`, `contract-proto`, `web-ui` and `web-sdk`), read access to the packages `baseimg-builder` and
 `baseimg-runtime` (published by `infra.container`), and optionally the repository variable `BASE_IMAGE_TAG` to pin the
-base images (default `0.1.1`). The image layers are cached in the registry (`ghcr.io/<owner>/refdata-buildcache:cache`), so no run
+base images (default `0.1.1`). The image layers are cached in the registry (`ghcr.io/<owner>/refdata-buildcache` (one tag per architecture)), so no run
 has to warm a cache first.
 
 ### Setting the version
