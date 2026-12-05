@@ -1,6 +1,6 @@
 {
   "name": "extension-refdata",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "private": true,
   "description": "Federated frontend of the Zerpto reference-data service: a Next.js app serving a remote for web.app",
   "type": "module",
