@@ -10,7 +10,7 @@
 key: reference-data
 name: Reference data
 description: Regions, currencies and shared catalogues.
-version: "0.1.5"
+version: "0.2.0"
 core_api: "^1"
 requires:
   services: []
