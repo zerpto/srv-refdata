@@ -14,13 +14,13 @@ default-run = "refdata"
 # relay). Services pin a released tag and update by bumping it:
 #   zerpto-core = { git = "<repo url>", tag = "v0.1.0" }
 # The path form is for developing core and a service side by side.
-zerpto-core = { git = "https://github.com/zerpto/srv-core", tag = "v0.1.0" }
+zerpto-core = { git = "https://github.com/zerpto/srv-core", tag = "v0.1.1" }
 # The gRPC contracts between services, generated from `com.zerpto.proto`. This
 # service serves `zerpto.referencedata.v1`. Pin a released tag when that repo
 # has a URL, as for `zerpto-core`:
 #   zerpto-proto = { git = "<repo url>", tag = "v0.2.0", features = ["reference-data"] }
 # The path form is for developing the proto repo and this service side by side.
-zerpto-proto = { git = "https://github.com/zerpto/contract-proto", tag = "v0.1.0", features = ["reference-data"] }
+zerpto-proto = { git = "https://github.com/zerpto/contract-proto", tag = "v0.1.2", features = ["reference-data"] }
 # zerpto-core pins the Loco version: keep `version` on the same minor as core's.
 # Loco's default features include `db-sqlite` (and mailer, compression); they
 # are listed out here without them so SQLite is never compiled. `db-postgres`
