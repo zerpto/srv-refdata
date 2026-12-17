@@ -229,8 +229,6 @@ all services.
 - **Query-string dates and timestamps:** `filters::QueryParam::new(value, name, code).timestamp()` / `.date()`.
 - **Money and quantity:** strings, never floats; see `helpers::{format_amount,
   format_price, format_quantity, parse_amount}`.
-- **Uploads and downloads:** `storage::uploads::MultipartFiles`, `storage::sniff::Sniffed`,
-  `storage::file_links::FileLinks` (feature `storage`).
 
 ### Testing an endpoint
 
@@ -251,5 +249,5 @@ call it over gRPC.
 ## More
 
 - [AGENTS.md](AGENTS.md): architecture, rules and every building block (events,
-  queue jobs, scheduler, storage, relay, Sentry).
+  queue jobs, scheduler, relay, Sentry).
 - [Loco documentation](https://loco.rs/docs/)

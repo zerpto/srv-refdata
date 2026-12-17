@@ -184,7 +184,7 @@ COPY docker/healthcheck.mjs /app/healthcheck.mjs
 
 WORKDIR /app/service
 USER node
-# Logs and the Next.js cache: what the container writes at run time. Uploads go to R2.
+# Logs and the Next.js cache: what the container writes at run time.
 VOLUME ["/data"]
 
 # The default ports (documentation only: a port changed at run time is published with -p as usual).
