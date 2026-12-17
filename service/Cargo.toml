@@ -10,7 +10,7 @@ default-run = "refdata"
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [workspace.dependencies]
-# What every service shares (HTTP contract, IAM client, events, storage,
+# What every service shares (HTTP contract, IAM client, events,
 # relay). Services pin a released tag and update by bumping it:
 #   zerpto-core = { git = "<repo url>", tag = "v0.1.0" }
 # The path form is for developing core and a service side by side.
@@ -30,7 +30,7 @@ loco-rs = { version = "1.3", default-features = false, features = ["auth", "cli"
 
 [dependencies]
 # Only the features this service uses: events (outbox). It has no files, sends
-# no notifications and checks no permissions, so `storage`, `relay` and
+# no notifications and checks no permissions, so `relay` and
 # `iam` are off.
 zerpto-core = { workspace = true, features = ["events"] }
 zerpto-proto = { workspace = true }
