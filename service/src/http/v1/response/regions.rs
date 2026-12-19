@@ -18,6 +18,8 @@ pub struct Region {
     pub postal_code: Option<String>,
     pub has_children: bool,
     pub required_depth: Option<i32>,
+    /// Digits only, no `+`. Set only on a country that has one.
+    pub calling_code: Option<String>,
 }
 
 impl Region {
@@ -41,6 +43,7 @@ impl Region {
             postal_code: region.postal_code.clone(),
             has_children: region.has_children,
             required_depth: region.required_depth,
+            calling_code: region.calling_code.clone(),
         }
     }
 }

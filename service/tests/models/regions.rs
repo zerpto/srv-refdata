@@ -35,3 +35,35 @@ async fn can_query_regions() {
         .await
         .expect("`regions` should be queryable — entity and migration must agree");
 }
+
+/// Indonesia carries its calling code, a province has none, and a country
+/// without one (Antarctica) stays null.
+#[tokio::test]
+#[serial]
+async fn calling_code_is_set_on_countries_only() {
+    use sea_orm::{ColumnTrait, QueryFilter};
+
+    let boot = boot_test::<App>().await.unwrap();
+    let db = &boot.app_context.db;
+
+    let country = |code: &'static str| async move {
+        regions::Entity::find()
+            .filter(regions::Column::Depth.eq(1))
+            .filter(regions::Column::Code.eq(code))
+            .one(db)
+            .await
+            .unwrap()
+            .expect("the seed has every country")
+    };
+    assert_eq!(country("ID").await.calling_code.as_deref(), Some("62"));
+    assert_eq!(country("US").await.calling_code.as_deref(), Some("1"));
+    assert_eq!(country("AQ").await.calling_code, None);
+
+    let province = regions::Entity::find()
+        .filter(regions::Column::Depth.eq(2))
+        .one(db)
+        .await
+        .unwrap()
+        .expect("the seed has provinces");
+    assert_eq!(province.calling_code, None);
+}

@@ -9,31 +9,39 @@ One git repository covers both. The CI workflows in `.github/` run inside `servi
 
 ## Docker
 
-One image holds the backend and the frontend. Build it from the root of this repository:
+One image holds the backend and the frontend. Build it with the [Makefile](Makefile) from the root of this repository
+(`make help` lists the targets; needs Docker with BuildKit):
 
 ```sh
-docker build --secret id=GIT_AUTH_TOKEN -t zerpto/reference-data:dev .                                   # fast
-docker build --secret id=GIT_AUTH_TOKEN --build-arg PRODUCTION=true -t zerpto/reference-data:<version> .  # release
+make build-dev     # fast build (no LTO), tag zerpto/refdata:dev, local contract.proto and web.ui as build contexts
+make build-prod    # release build (fat LTO), tag zerpto/refdata:<version> (scripts/version.py), everything from GitHub
 ```
 
-Or use the [Makefile](Makefile) (`make help`):
+The two targets differ only in where the shared code comes from, which the manifests decide:
 
-```sh
-make build-dev     # fast build (no LTO), tag zerpto/reference-data:dev
-make build-prod    # release build (fat LTO), tag zerpto/reference-data:<version> (scripts/version.py)
-```
+| | `service/Cargo.toml` | `federation/package.json` |
+| --- | --- | --- |
+| `build-dev` | `zerpto-proto = { path = "../../contract.proto/crate", ... }` | `"@zerpto/ui": "link:../../web.ui"` |
+| `build-prod` | `zerpto-proto = { git = ".../contract-proto", tag = "vX.Y.Z", ... }` | `"@zerpto/ui": "git+https://github.com/zerpto/web-ui.git#semver:~0.1.0"` |
 
-Shared code comes from GitHub at the versions in `service/Cargo.lock` and `federation/pnpm-lock.yaml`. The GitHub
-token comes from `GIT_AUTH_TOKEN` or the file `GIT_AUTH_TOKEN_FILE`.
+`build-dev` passes the folders `../contract.proto` and `../web.ui` as BuildKit named contexts (`CONTRACT_PROTO_DIR`,
+`WEB_UI_DIR`); with git manifests they are unused. `build-prod` passes none and stops with a message if a manifest still
+points to a local folder. To switch, edit the two manifests and refresh the lockfiles (`cargo update --workspace` in
+`service/`, `pnpm install` in `federation/`): the image builds with `--locked` and `--frozen-lockfile`. `zerpto-core`
+always comes from git.
+
+The GitHub token (build secret `GIT_AUTH_TOKEN`, never stored in the image) comes from the environment variable
+`GIT_AUTH_TOKEN` or the file named by `GIT_AUTH_TOKEN_FILE`. `DOCKER_BUILD_ARGS` adds flags, for example
+`DOCKER_BUILD_ARGS="--no-cache --progress=plain"`.
 
 It starts from two shared base images (see `infra.container` in the monorepo):
-`ghcr.io/zerpto/baseimg-builder:0.1.0` for the build stages and `ghcr.io/zerpto/baseimg-runtime:0.1.0` for the final
+`ghcr.io/zerpto/baseimg-builder:0.1.1` for the build stages and `ghcr.io/zerpto/baseimg-runtime:0.1.1` for the final
 image. If the packages are private, run `docker login ghcr.io` first. Downloads and compiled Rust dependencies are kept in
 BuildKit caches shared with the other services on the same builder.
 
 | Build argument | Default | |
 | --- | --- | --- |
-| `PRODUCTION` | `false` | `true`: fully optimised binary (fat LTO, size), slower to compile. Leave it off for development and testing |
+| `PRODUCTION` | `true` | `true`: fully optimised binary (fat LTO, size). `make build-dev` sets it to `false` |
 | `BUILDER_IMAGE`, `RUNTIME_IMAGE` | the `ghcr.io/zerpto/baseimg-*` images above | The base images, for example local `:dev` builds of `infra.container` |
 | `BUILD_SHA` | | Commit id, compiled into the app's version and the Sentry release |
 | `HTTP_PORT`, `GRPC_PORT`, `FRONTEND_PORT` | `80`, `50051`, `3030` | The image's default ports |
@@ -42,16 +50,13 @@ The ports can also be changed without a rebuild, when the container starts: set 
 The [Dockerfile](Dockerfile) and [docker/](docker) are the same in every service except the values under "The service"
 at the top of the Dockerfile (`SERVICE` and the three ports).
 
-`srv-core`, `contract-proto` and `web-ui` are downloaded from GitHub at the commits pinned at the top of the
-[Dockerfile](Dockerfile). Override one with `--build-arg`, for example
-`--build-arg CORE_REF=https://github.com/zerpto/srv-core.git#main`. For private repositories, pass
-`--secret id=GIT_AUTH_TOKEN`. The build uses `cargo build --locked`, so commit `service/Cargo.lock` up to date.
+The build uses `cargo build --locked`, so commit `service/Cargo.lock` up to date.
 
 Postgres, Redis and NATS run outside the container:
 
 ```sh
 docker run --env-file <env-file> \
-  -p 80:80 -p 50051:50051 -p 3030:3030 -v reference-data-data:/data zerpto/reference-data
+  -p 80:80 -p 50051:50051 -p 3030:3030 -v refdata-data:/data zerpto/refdata:<version>
 ```
 
 | Port | What | Setting |
