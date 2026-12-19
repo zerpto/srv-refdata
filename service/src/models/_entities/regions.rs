@@ -18,6 +18,7 @@ pub struct Model {
     pub postal_code: Option<String>,
     pub has_children: bool,
     pub required_depth: Option<i32>,
+    pub calling_code: Option<String>,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]

@@ -4,6 +4,7 @@ pub use sea_orm_migration::prelude::*;
 
 mod m20261121_110909_regions;
 mod m20261121_120000_seed_regions;
+mod m20261219_090000_regions_calling_code;
 pub struct Migrator;
 
 #[async_trait::async_trait]
@@ -14,6 +15,7 @@ impl MigratorTrait for Migrator {
             Box::new(zerpto_core::events::outbox::Migration),
             Box::new(m20261121_110909_regions::Migration),
             Box::new(m20261121_120000_seed_regions::Migration),
+            Box::new(m20261219_090000_regions_calling_code::Migration),
             // inject-above (do not remove this comment)
         ]
     }
